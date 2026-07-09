@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAPPA ERP - Inventory Management</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Layout injected by utils.js -->
+  <main id="main-content">
+    
+    <!-- Action Bar / Filter Bar -->
+    <div class="card filter-bar">
+      <div class="filter-left">
+        <!-- Search bar -->
+        <div class="search-input-wrapper">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <input type="text" id="search-inventory" placeholder="Search by name, SKU, barcode...">
+        </div>
+
+        <!-- Gender Filter -->
+        <select class="filter-select" id="filter-gender">
+          <option value="">All Genders</option>
+          <option value="Girls">Girls Line</option>
+          <option value="Boys">Boys Line</option>
+        </select>
+
+        <!-- Category Filter -->
+        <select class="filter-select" id="filter-category">
+          <option value="">All Categories</option>
+          <!-- Filled dynamically based on gender -->
+        </select>
+
+        <!-- Stock Status Filter -->
+        <select class="filter-select" id="filter-stock">
+          <option value="">All Stock Levels</option>
+          <option value="healthy">Healthy Stock</option>
+          <option value="low">Low Stock</option>
+          <option value="out">Out of Stock</option>
+        </select>
+
+        <!-- Sort selector -->
+        <select class="filter-select" id="sort-products">
+          <option value="name-asc">Name (A-Z)</option>
+          <option value="name-desc">Name (Z-A)</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="stock-asc">Stock: Low to High</option>
+          <option value="stock-desc">Stock: High to Low</option>
+        </select>
+      </div>
+
+      <div>
+        <button class="btn btn-primary" id="btn-add-product">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+          Add Product
+        </button>
+      </div>
+    </div>
+
+    <!-- Inventory Product Table -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 250px;">Product Name</th>
+              <th>SKU / Barcode</th>
+              <th>Gender / Cat</th>
+              <th>Purchase Price</th>
+              <th>Selling Price</th>
+              <th>Supplier</th>
+              <th>Stock Level</th>
+              <th>Status</th>
+              <th style="width: 100px; text-align: center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table-body">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Product Modal Form (Add/Edit) -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title-text">Add New Product</h3>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <form id="product-form">
+        <div class="modal-body">
+          <input type="hidden" id="prod-id">
+          
+          <div class="form-group">
+            <label for="prod-name">Product Name *</label>
+            <input type="text" id="prod-name" required placeholder="e.g. Classic Cotton Kurti">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prod-sku">SKU Code *</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="prod-sku" required placeholder="G-KUR-COT-02">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-generate-sku" style="padding:0 12px;">Generate</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prod-barcode">Barcode Number *</label>
+              <input type="text" id="prod-barcode" required placeholder="e.g. 8901234560029">
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="prod-gender">Gender Line *</label>
+              <select id="prod-gender" required>
+                <option value="Girls">Girls Line</option>
+                <option value="Boys">Boys Line</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prod-category">Category *</label>
+              <select id="prod-category" required>
+                <!-- Dynamically filled based on gender Selection -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prod-brand">Brand</label>
+              <input type="text" id="prod-brand" placeholder="e.g. KAPPA Daily">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Available Sizes *</label>
+              <div class="flex-gap-sm" style="flex-wrap: wrap; margin-top: 6px;" id="sizes-checkbox-container">
+                <!-- Dynamically injected sizes checks -->
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prod-color">Colors (comma separated) *</label>
+              <input type="text" id="prod-color" required placeholder="e.g. Blue, Yellow, Pink">
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="prod-purchase">Cost Price (Purchase) *</label>
+              <input type="number" id="prod-purchase" required min="0" step="0.01" placeholder="₹400">
+            </div>
+            <div class="form-group">
+              <label for="prod-selling">Retail Price (Selling) *</label>
+              <input type="number" id="prod-selling" required min="0" step="0.01" placeholder="₹999">
+            </div>
+            <div class="form-group">
+              <label for="prod-supplier">Supplier *</label>
+              <select id="prod-supplier" required>
+                <!-- Filled dynamically from suppliers -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="prod-stock">Initial Stock *</label>
+              <input type="number" id="prod-stock" required min="0" placeholder="10">
+            </div>
+            <div class="form-group">
+              <label for="prod-min-stock">Min Stock Level *</label>
+              <input type="number" id="prod-min-stock" required min="0" placeholder="5">
+            </div>
+            <div class="form-group">
+              <label for="prod-status">Catalog Status</label>
+              <select id="prod-status">
+                <option value="Active">Active</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-description">Product Description</label>
+            <textarea id="prod-description" rows="3" placeholder="Fabric, fit, care instructions..."></textarea>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/inventory.js"></script>
+</body>
+</html>

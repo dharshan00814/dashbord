@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAPPA ERP - Dashboard</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Sidebar and Header are injected by utils.js layout engine -->
+  <main id="main-content">
+    
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+      <!-- Total Products -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Total Products</div>
+        <div class="metric-value" id="val-total-products">0</div>
+        <div class="metric-footer">
+          <span style="color:var(--text-muted);">Unique Skus</span>
+        </div>
+      </div>
+      
+      <!-- Total Stock Quantity -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Total Stock Qty</div>
+        <div class="metric-value" id="val-total-stock">0</div>
+        <div class="metric-footer">
+          <span style="color:var(--text-muted);">Units in Warehouse</span>
+        </div>
+      </div>
+
+      <!-- Girls Products -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Girls Products</div>
+        <div class="metric-value" id="val-girls-products">0</div>
+        <div class="metric-footer">
+          <span class="badge badge-primary">Girls Line</span>
+        </div>
+      </div>
+
+      <!-- Boys Products -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Boys Products</div>
+        <div class="metric-value" id="val-boys-products">0</div>
+        <div class="metric-footer">
+          <span class="badge badge-info">Boys Line</span>
+        </div>
+      </div>
+
+      <!-- Today's Orders -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Today's Orders</div>
+        <div class="metric-value" id="val-today-orders">0</div>
+        <div class="metric-footer">
+          <span class="trend-up" id="val-today-orders-trend">Active Sales</span>
+        </div>
+      </div>
+
+      <!-- Monthly Revenue -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Monthly Revenue</div>
+        <div class="metric-value" id="val-monthly-revenue">₹0</div>
+        <div class="metric-footer">
+          <span class="trend-up">Completed Billing</span>
+        </div>
+      </div>
+
+      <!-- Low Stock -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Low Stock Alert</div>
+        <div class="metric-value" id="val-low-stock" style="color:var(--warning);">0</div>
+        <div class="metric-footer">
+          <span style="color:var(--text-muted);">At / below minimum thresholds</span>
+        </div>
+      </div>
+
+      <!-- Out of Stock -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Out of Stock</div>
+        <div class="metric-value" id="val-out-of-stock" style="color:var(--danger);">0</div>
+        <div class="metric-footer">
+          <span class="badge badge-danger">Needs Reorder</span>
+        </div>
+      </div>
+
+      <!-- Reserved Stock -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Reserved Stock</div>
+        <div class="metric-value" id="val-reserved-stock">0</div>
+        <div class="metric-footer">
+          <span style="color:var(--text-muted);">Allocated Units</span>
+        </div>
+      </div>
+
+      <!-- Pending Orders -->
+      <div class="card metric-card hoverable">
+        <div class="metric-title">Pending Orders</div>
+        <div class="metric-value" id="val-pending-orders">0</div>
+        <div class="metric-footer">
+          <span class="badge badge-warning" id="val-pending-orders-badge">Awaiting Payment</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Layout Section -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+      <!-- Monthly Sales Chart Card -->
+      <div class="card">
+        <div class="flex-row-justify" style="margin-bottom: 20px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Monthly Sales Trend</h3>
+          <span class="badge badge-primary">Current Fiscal Year</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="monthlySalesChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Stock Status Doughnut Chart Card -->
+      <div class="card">
+        <div class="flex-row-justify" style="margin-bottom: 20px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Stock Breakdown</h3>
+          <span class="badge badge-info">Status Shares</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="stockBreakdownChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tables Layout Section -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 20px;">
+      <!-- Recent Orders Table -->
+      <div class="card">
+        <div class="flex-row-justify" style="margin-bottom: 16px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Recent Orders</h3>
+          <a href="orders.html" class="btn btn-secondary btn-sm">View All Orders</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-recent-orders">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Products Table -->
+      <div class="card">
+        <div class="flex-row-justify" style="margin-bottom: 16px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Recently Added Products</h3>
+          <a href="inventory.html" class="btn btn-secondary btn-sm">Go to Inventory</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Price</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-recent-products">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

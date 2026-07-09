@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAPPA ERP - Settings</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Layout injected by utils.js -->
+  <main id="main-content">
+    
+    <form id="settings-form">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        
+        <!-- Left Side: Profile & Details -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <!-- Store Profile Card -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Corporate Identity</h3>
+            
+            <div class="form-group">
+              <label for="set-name">Store Name *</label>
+              <input type="text" id="set-name" required placeholder="e.g. KAPPA Retail">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-logo">Store Logo Initials *</label>
+                <input type="text" id="set-logo" required maxlength="10" placeholder="e.g. KAPPA">
+              </div>
+              <div class="form-group">
+                <label for="set-gst">GSTIN Registration Number *</label>
+                <input type="text" id="set-gst" required placeholder="e.g. 27AAPCK3948K1Z3">
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Configurations -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Tax & Currency Details</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-currency">Active Currency Symbol *</label>
+                <select id="set-currency" required>
+                  <option value="₹">Indian Rupee (₹)</option>
+                  <option value="$">US Dollar ($)</option>
+                  <option value="£">British Pound (£)</option>
+                  <option value="€">Euro (€)</option>
+                  <option value="¥">Yen / Yuan (¥)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="set-tax">Sales Tax Percentage (GST %) *</label>
+                <input type="number" id="set-tax" required min="0" max="100" step="0.1" placeholder="18">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Contact info & Theme -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <!-- Store Contacts Card -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Communications Directory</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-phone">Support Phone *</label>
+                <input type="text" id="set-phone" required placeholder="e.g. +91 98765 43210">
+              </div>
+              <div class="form-group">
+                <label for="set-email">Support Email *</label>
+                <input type="email" id="set-email" required placeholder="e.g. support@kappa.com">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="set-address">Store Billing Address *</label>
+              <textarea id="set-address" rows="3" required placeholder="Full physical street address..."></textarea>
+            </div>
+          </div>
+
+          <!-- Color theme Selection -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Visual Theme Interface</h3>
+            
+            <div class="form-group">
+              <label for="set-theme">App Theme Palette</label>
+              <select id="set-theme">
+                <option value="light">Kappa Gold Light (Default)</option>
+                <option value="dark">Vibrant Eclipse Dark (Pitch Black)</option>
+              </select>
+            </div>
+            
+            <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);">
+              Note: Changing theme toggles dark styles across the workspace layout instantly.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Button footer -->
+      <div style="margin-top: 24px; display:flex; justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary" style="padding:12px 24px; font-size:0.95rem;">Save ERP Settings</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/settings.js"></script>
+</body>
+</html>

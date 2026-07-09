@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAPPA ERP - Orders & POS Checkout</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Layout injected by utils.js -->
+  <main id="main-content">
+    
+    <!-- Tab Controls to switch between POS checkout and Registered Orders -->
+    <div style="display:flex; gap:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+      <button class="btn btn-primary" id="tab-btn-checkout">POS Create Order</button>
+      <button class="btn btn-secondary" id="tab-btn-history">Orders Registry</button>
+    </div>
+
+    <!-- Panel 1: POS Creation View -->
+    <div class="orders-split-layout" id="panel-pos-checkout">
+      <!-- Left side: Catalog Browser -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card" style="padding:16px;">
+          <div class="search-input-wrapper" style="max-width:100%;">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input type="text" id="pos-product-search" placeholder="Search catalog by name, code...">
+          </div>
+        </div>
+
+        <div class="products-grid" id="pos-products-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:16px;">
+          <!-- Loaded via JS -->
+        </div>
+      </div>
+
+      <!-- Right side: POS Cart Checkout -->
+      <div class="card pos-cart-panel">
+        <h3 style="font-size: 1.1rem; font-weight: 700; border-bottom:1px solid var(--border-color); padding-bottom:10px;">POS Sales Cart</h3>
+        
+        <!-- Cart List -->
+        <div class="cart-items-list" id="pos-cart-container">
+          <!-- Filled dynamically -->
+        </div>
+
+        <!-- Checkout Details form -->
+        <div class="cart-summary" style="border-top: 1px solid var(--border-color); padding-top:12px;">
+          <!-- Customer Lookup -->
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Customer Account *</span>
+              <span style="font-size:0.75rem; color:var(--primary-hover); cursor:pointer; font-weight:600;" onclick="openNewCustomerModal()">+ Add New</span>
+            </label>
+            <select id="pos-customer" required>
+              <!-- Populated from customers -->
+            </select>
+          </div>
+
+          <div class="form-row" style="gap:10px; margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pos-discount">Discount (₹)</label>
+              <input type="number" id="pos-discount" min="0" value="0">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pos-pay-method">Payment *</label>
+              <select id="pos-pay-method">
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="gap:10px; margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pos-order-status">Order Status</label>
+              <select id="pos-order-status">
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pos-payment-status">Payment Status</label>
+              <select id="pos-payment-status">
+                <option value="Paid">Paid</option>
+                <option value="Unpaid">Unpaid</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Price Calculations -->
+          <div style="background:var(--bg-gray); padding:12px; border-radius:8px; display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+            <div class="summary-row">
+              <span>Cart Subtotal</span>
+              <span id="pos-calc-subtotal">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span id="pos-tax-label">GST Tax (18%)</span>
+              <span id="pos-calc-tax">₹0.00</span>
+            </div>
+            <div class="summary-row" style="color:var(--danger);">
+              <span>Discounts Applied</span>
+              <span id="pos-calc-discount">-₹0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Grand Total</span>
+              <span id="pos-calc-total">₹0.00</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="btn-pos-checkout" style="width: 100%; margin-top:12px; padding:12px;">Place Sales Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Registered Orders Registry (Initially hidden) -->
+    <div class="card" id="panel-orders-history" style="display: none; padding:0; overflow:hidden;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:12px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Orders Registry Database</h3>
+        
+        <!-- Quick Filters -->
+        <div class="flex-gap-sm">
+          <select class="filter-select" id="filter-orders-status" style="padding: 6px 12px; font-size: 0.8rem; min-width:120px;">
+            <option value="">All Orders</option>
+            <option value="Completed">Completed</option>
+            <option value="Pending">Pending</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <select class="filter-select" id="filter-orders-payment" style="padding: 6px 12px; font-size: 0.8rem; min-width:120px;">
+            <option value="">All Payments</option>
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="border:none; border-radius:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date / Time</th>
+              <th>Customer Account</th>
+              <th>Payment Info</th>
+              <th>Order Status</th>
+              <th>Total Bill</th>
+              <th style="width: 140px; text-align: center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-history-table-body">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Invoice Details Preview -->
+  <div class="modal-overlay" id="invoice-modal">
+    <div class="modal-container" style="max-width: 750px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Tax Invoice Preview</h3>
+        <button class="modal-close" onclick="closeInvoiceModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="background:#FFFFFF;">
+        <!-- Printable Invoice Container -->
+        <div id="invoice-print-area" class="invoice-container">
+          <!-- Dynamically built invoice -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeInvoiceModal()">Close Preview</button>
+        <button class="btn btn-primary" onclick="printInvoice()">Print Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Add Customer -->
+  <div class="modal-overlay" id="customer-modal">
+    <div class="modal-container" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Add POS Customer</h3>
+        <button class="modal-close" onclick="closeNewCustomerModal()">&times;</button>
+      </div>
+      <form id="pos-customer-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="pos-cust-name">Customer Name *</label>
+            <input type="text" id="pos-cust-name" required placeholder="e.g. Aditi Sharma">
+          </div>
+          <div class="form-group">
+            <label for="pos-cust-email">Email Address *</label>
+            <input type="email" id="pos-cust-email" required placeholder="e.g. aditi@gmail.com">
+          </div>
+          <div class="form-group">
+            <label for="pos-cust-phone">Mobile Number *</label>
+            <input type="text" id="pos-cust-phone" required placeholder="e.g. +91 99000 88877">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeNewCustomerModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/orders.js"></script>
+</body>
+</html>

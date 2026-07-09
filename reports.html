@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAPPA ERP - Business Reports</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Layout injected by utils.js -->
+  <main id="main-content">
+    
+    <!-- Report Tab Selectors -->
+    <div style="display:flex; gap:12px; border-bottom:1px solid var(--border-color); padding-bottom:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="rep-tab-sales" onclick="switchReport('sales')">Sales Revenue Report</button>
+      <button class="btn btn-secondary" id="rep-tab-inventory" onclick="switchReport('inventory')">Inventory Value Report</button>
+      <button class="btn btn-secondary" id="rep-tab-profit" onclick="switchReport('profit')">Profit Margins Report</button>
+      <button class="btn btn-secondary" id="rep-tab-stock" onclick="switchReport('stock')">Product Performance</button>
+    </div>
+
+    <!-- Active Report Overview Metrics -->
+    <div class="metrics-grid" id="report-kpis-grid">
+      <!-- KPIs injected dynamically based on selected report -->
+    </div>
+
+    <!-- Chart Panel and Details Table Split -->
+    <div class="reports-grid">
+      <!-- Visualization Canvas -->
+      <div class="card">
+        <div class="flex-row-justify" style="margin-bottom: 16px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700;" id="report-chart-title">Sales Performance Visualizer</h3>
+          <span class="badge badge-primary">Interactive Graph</span>
+        </div>
+        <div class="chart-container" style="height:220px;">
+          <canvas id="reportCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Details Table Grid -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <h3 style="font-size: 1rem; font-weight: 700;" id="report-table-title">Report Data Summary</h3>
+          <button class="btn btn-secondary btn-sm" onclick="exportActiveReportToCSV()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+            Export CSV
+          </button>
+        </div>
+        <div class="table-responsive" style="border:none; border-radius:0;">
+          <table id="report-data-table">
+            <thead id="report-table-header">
+              <!-- Dynamically populated -->
+            </thead>
+            <tbody id="report-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/reports.js"></script>
+</body>
+</html>
