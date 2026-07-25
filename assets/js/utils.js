@@ -45,23 +45,34 @@ const Utils = {
   },
 
   /**
-   * Verifies if user is logged in and has access permissions
+   * Verifies if user is logged in via Supabase and has access permissions
    */
-  checkRoleAccess() {
+  async checkRoleAccess() {
     const page = this.getCurrentPageName();
-    if (page === 'index.html') return; // Skip login page itself
+    if (page === 'index.html' || page === 'login.html') return; // Skip login pages
 
-    const activeUser = window.KappaStorage.getActiveUser();
-    if (!activeUser) {
-      // Redirect to login
-      window.location.href = 'index.html';
+    const { data: { session } } = await window.supabaseClient.supabase.auth.getSession();
+    if (!session) {
+      window.location.href = 'login.html';
       return;
     }
 
+    const activeUser = window.KappaStorage.getActiveUser();
+    if (!activeUser) {
+      // Map Supabase user to app user
+      const appUser = {
+        id: session.user.id,
+        name: session.user.user_metadata ? session.user.user_metadata.full_name || session.user.email : session.user.email,
+        role: session.user.user_metadata ? session.user.user_metadata.role || 'staff' : 'staff',
+        email: session.user.email
+      };
+      window.KappaStorage.setActiveUser(appUser);
+    }
+
     const permittedRoles = PAGE_PERMISSIONS[page];
-    if (permittedRoles && !permittedRoles.includes(activeUser.role)) {
-      // Block access, notify user, and redirect
-      alert(`Access Denied: ${activeUser.role.toUpperCase()} role is not permitted to access settings or reports.`);
+    const userRole = activeUser ? activeUser.role : (session.user.user_metadata ? session.user.user_metadata.role || 'staff' : 'staff');
+    if (permittedRoles && !permittedRoles.includes(userRole)) {
+      alert(`Access Denied: ${userRole.toUpperCase()} role is not permitted to access settings or reports.`);
       window.location.href = 'dashboard.html';
     }
   },
@@ -126,12 +137,26 @@ const Utils = {
   /**
    * Injects Sidebar and Header layouts dynamically
    */
-  renderLayout() {
+  async renderLayout() {
     const page = this.getCurrentPageName();
-    if (page === 'index.html') return; // Skip login landing
+    if (page === 'index.html' || page === 'login.html') return; // Skip login pages
+
+    const { data: { session } } = await window.supabaseClient.supabase.auth.getSession();
+    if (!session) {
+      window.location.href = 'login.html';
+      return;
+    }
 
     const activeUser = window.KappaStorage.getActiveUser();
-    if (!activeUser) return;
+    if (!activeUser) {
+      const appUser = {
+        id: session.user.id,
+        name: session.user.user_metadata ? session.user.user_metadata.full_name || session.user.email : session.user.email,
+        role: session.user.user_metadata ? session.user.user_metadata.role || 'staff' : 'staff',
+        email: session.user.email
+      };
+      window.KappaStorage.setActiveUser(appUser);
+    }
 
     const settings = window.KappaStorage.getSettings();
     const products = window.KappaStorage.getProducts();
@@ -252,9 +277,11 @@ const Utils = {
       }
     });
 
-    document.getElementById('logout-trigger').addEventListener('click', () => {
+    document.getElementById('logout-trigger').addEventListener('click', async () => {
+      await window.supabaseClient.signOut();
       window.KappaStorage.clearActiveUser();
-      window.location.href = 'index.html';
+      window.KappaStorage.clearSession();
+      window.location.href = 'login.html';
     });
   }
 };

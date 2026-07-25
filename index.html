@@ -7,67 +7,24 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="login-body">
-  <div class="card login-card">
+  <div class="card login-card" style="text-align:center;">
     <div class="login-title-wrapper">
       <h1 class="login-title-brand"><span>KAPPA</span> ERP</h1>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">Premium Clothing Retail Management Suite</p>
-    </div>
-    
-    <div style="border-top: 1px solid var(--border-color); padding-top: 12px;">
-      <p style="font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; color: var(--text-dark);">Choose Your Simulation Role</p>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 20px;">Access permissions are controlled by active credentials</p>
-      
-      <div class="login-options">
-        <div class="login-option-card" data-role="administrator">
-          <div class="login-option-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
-          </div>
-          <div class="login-option-info">
-            <span class="login-option-title">Administrator</span>
-            <span class="login-option-desc">Full access to settings, reports, and data control</span>
-          </div>
-        </div>
-        
-        <div class="login-option-card" data-role="manager">
-          <div class="login-option-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
-          </div>
-          <div class="login-option-info">
-            <span class="login-option-title">Manager</span>
-            <span class="login-option-desc">Manage items, stock, and reports (settings locked)</span>
-          </div>
-        </div>
-        
-        <div class="login-option-card" data-role="staff">
-          <div class="login-option-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
-          </div>
-          <div class="login-option-info">
-            <span class="login-option-title">Sales Staff</span>
-            <span class="login-option-desc">Register sales and manage stock (no reports or deletes)</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 10px;">
-      Kappa Retail Group &copy; 2026. All Rights Reserved.
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Loading...</p>
     </div>
   </div>
 
   <script src="assets/js/storage.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
   <script>
-    // Handle role clicks
-    document.querySelectorAll('.login-option-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const role = card.getAttribute('data-role');
-        const users = window.KappaStorage.getUsers();
-        const matchedUser = users.find(u => u.role === role);
-        if (matchedUser) {
-          window.KappaStorage.setActiveUser(matchedUser);
-          window.location.href = 'dashboard.html';
-        }
-      });
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await window.supabaseClient.supabase.auth.getSession();
+      if (session) {
+        window.location.href = 'dashboard.html';
+      } else {
+        window.location.href = 'login.html';
+      }
     });
   </script>
 </body>

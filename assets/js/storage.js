@@ -146,6 +146,16 @@ const KappaStorage = {
     Storage.remove(STORAGE_KEYS.ACTIVE_USER);
   },
 
+  getSession() {
+    return Storage.get('kappa_supabase_session');
+  },
+  setSession(session) {
+    Storage.set('kappa_supabase_session', session);
+  },
+  clearSession() {
+    Storage.remove('kappa_supabase_session');
+  },
+
   /**
    * Initializes localStorage keys if not present
    */
