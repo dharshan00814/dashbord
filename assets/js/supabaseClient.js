@@ -1,31 +1,26 @@
-import { createClient } from '@supabase/supabase-js'
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY_HERE';
 
-const supabaseUrl = process.env.SUPABASE_URL
-const supabaseKey = process.env.SUPABASE_KEY
-
-export const supabase = createClient(supabaseUrl, supabaseKey)
-
-
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 window.supabaseClient = {
-  supabase,
+  supabase: client,
   getCurrentUser() {
-    return this.supabase.auth.getUser().then(({ data: { user } }) => user);
+    return client.auth.getUser().then(function(result) { return result.data.user; });
   },
   signInWithEmail(email, password) {
-    return this.supabase.auth.signInWithPassword({ email, password });
+    return client.auth.signInWithPassword({ email: email, password: password });
   },
   signUpWithEmail(email, password) {
-    return this.supabase.auth.signUp({ email, password });
+    return client.auth.signUp({ email: email, password: password });
   },
   signInWithGoogle() {
-    return this.supabase.auth.signInWithOAuth({ provider: 'google' });
+    return client.auth.signInWithOAuth({ provider: 'google' });
   },
   signOut() {
-    return this.supabase.auth.signOut();
+    return client.auth.signOut();
   },
   onAuthStateChange(callback) {
-    return this.supabase.auth.onAuthStateChange(callback);
+    return client.auth.onAuthStateChange(callback);
   }
 };
